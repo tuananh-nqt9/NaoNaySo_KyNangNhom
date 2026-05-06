@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NÃO NẢY SỐ 🧠⚡</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <!-- CONFETTI -->
+  <div class="confetti-container" id="confettiBox"></div>
+
+  <!-- ======================================
+       SCREEN 1: HOME / SETUP
+  ====================================== -->
+  <div id="screen-home" class="screen active">
+
+    <!-- LOGO -->
+    <div class="logo-wrap">
+      <div class="logo-badge">🎮 TRIVIA GAME · CLASS EDITION</div>
+      <div class="logo-main">NÃO NẢY SỐ</div>
+      <div class="logo-sub">⚡ NHÌN NHANH – TAY LẸ – MIỆNG XINH ⚡</div>
+    </div>
+
+    <span class="brain-emoji">🧠</span>
+
+    <p class="home-desc">
+      Đuổi hình bắt chữ tốc độ cao! Hình ảnh sẽ dần rõ theo từng giây.<br />
+      <strong style="color:var(--neon)">Giơ tay nhanh nhất</strong> → trả lời → ghi điểm ngay! 🚀
+    </p>
+
+    <!-- TIME SETTING -->
+    <div class="editor-card">
+      <div class="editor-title">⏱ THỜI GIAN MỖI CÂU</div>
+      <div class="time-setting">
+        <div class="time-label">Đếm ngược:</div>
+        <div class="time-val" id="timeDisplay">30</div>
+        <div class="time-label">giây</div>
+        <div class="time-btns">
+          <button class="btn-circle" onclick="changeTime(-5)">−</button>
+          <button class="btn-circle" onclick="changeTime(5)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION EDITOR -->
+    <div class="editor-card">
+      <div class="editor-title">📋 DANH SÁCH CÂU HỎI</div>
+      <div class="q-list" id="qList"></div>
+      <div class="editor-actions">
+        <button class="btn btn-ghost" onclick="addQuestion()">＋ Thêm câu</button>
+        <button class="btn btn-ghost" onclick="loadDemo()">🎲 Demo mẫu</button>
+      </div>
+    </div>
+
+    <button class="btn btn-gold" onclick="startGame()">🚀 BẮT ĐẦU GAME!</button>
+
+  </div><!-- /screen-home -->
+
+
+  <!-- ======================================
+       SCREEN 2: GAME
+  ====================================== -->
+  <div id="screen-game" class="screen">
+
+    <!-- HEADER -->
+    <div class="game-header">
+      <div class="game-logo">🧠 NÃO NẢY SỐ</div>
+      <div class="q-dots" id="qDots"></div>
+      <div class="game-progress">CÂU <span id="qCurrent">1</span> / <span id="qTotal">5</span></div>
+      <button class="btn-exit" onclick="exitGame()">✕ Thoát</button>
+    </div>
+
+    <!-- TIME BAR -->
+    <div class="timebar-wrap" id="timebarWrap">
+      <div class="timebar-label" id="timebarLabel">30s</div>
+      <div class="timebar-track">
+        <div class="timebar-fill" id="timebarFill" style="width:100%"></div>
+      </div>
+    </div>
+
+    <!-- ARENA: ảnh trái + thông tin phải -->
+    <div class="game-arena">
+
+      <!-- ẢNH BÍ ẨN -->
+      <div class="img-panel" id="imgPanel">
+        <img id="gameImg" class="game-img blur-20" src="" alt="Hình bí ẩn" style="display:none" />
+        <div class="img-placeholder" id="imgPlaceholder">
+          <span>🖼️</span>
+          <span class="img-placeholder-text">ĐANG TẢI...</span>
+        </div>
+        <!-- OVERLAY ĐÁP ÁN -->
+        <div class="reveal-overlay" id="revealOverlay">
+          <div class="reveal-emoji" id="revealEmoji">🎉</div>
+          <div class="reveal-label">ĐÁP ÁN</div>
+          <div class="reveal-answer" id="revealAnswer">-</div>
+        </div>
+      </div>
+
+      <!-- THÔNG TIN BÊN PHẢI -->
+      <div class="right-panel">
+
+        <!-- GỢI Ý -->
+        <div class="hint-card">
+          <div class="hint-title">💡 GỢI Ý</div>
+          <div class="hint-content" id="hintContent">
+            Quan sát thật kỹ hình ảnh đang dần hiện ra...<br />
+            <em style="color:var(--neon);font-style:normal">Liên tưởng đến từ khóa trong bài!</em>
+          </div>
+        </div>
+
+        <!-- ĐIỂM -->
+        <div class="score-display">
+          <div class="score-icon">🏆</div>
+          <div class="score-info">
+            <div class="score-label">ĐIỂM TÍCH LŨY</div>
+            <div class="score-val" id="scoreVal">0</div>
+          </div>
+          <div style="text-align:right">
+            <div class="score-label">BONUS NHANH</div>
+            <div class="bonus-val" id="bonusVal">+0</div>
+          </div>
+        </div>
+
+        <!-- TRẠNG THÁI -->
+        <div class="status-box">
+          <div id="statusMsg" class="status-msg">
+            ⏳ Hình đang dần rõ... Giơ tay khi biết đáp án!
+          </div>
+        </div>
+
+      </div><!-- /right-panel -->
+    </div><!-- /game-arena -->
+
+    <!-- ĐIỀU KHIỂN -->
+    <div class="game-controls">
+      <button class="btn btn-neon"    id="btnCorrect" onclick="markCorrect()">✅ ĐÚNG RỒI!</button>
+      <button class="btn btn-hot"     id="btnWrong"   onclick="markWrong()">❌ SAI RỒI</button>
+      <button class="btn btn-reveal"  id="btnReveal"  onclick="revealAnswer()">👁 LỘ ĐÁP ÁN</button>
+      <button class="btn btn-ghost"   id="btnNext"    onclick="nextQuestion()" style="margin-left:auto">CÂU TIẾP ➜</button>
+    </div>
+
+  </div><!-- /screen-game -->
+
+
+  <!-- ======================================
+       SCREEN 3: KẾT QUẢ
+  ====================================== -->
+  <div id="screen-results" class="screen">
+
+    <div class="result-trophy">🏆</div>
+    <div class="result-title">GAME OVER!</div>
+    <div class="result-subtitle" id="resultSubtitle">Hôm nay cả lớp chiến thật! 🔥</div>
+
+    <div class="result-stats">
+      <div class="stat-card">
+        <div class="stat-val" id="rTotal">0</div>
+        <div class="stat-lab">Tổng câu</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="rCorrect">0</div>
+        <div class="stat-lab">Đúng</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="rScore">0</div>
+        <div class="stat-lab">Điểm</div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-neon"  onclick="restartGame()">🔄 Chơi lại</button>
+      <button class="btn btn-ghost" onclick="goHome()">🏠 Về trang chủ</button>
+    </div>
+
+  </div><!-- /screen-results -->
+
+
+  <script src="script.js"></script>
+</body>
+</html>
